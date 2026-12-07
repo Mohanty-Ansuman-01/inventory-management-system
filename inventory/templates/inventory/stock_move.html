@@ -1,0 +1,16 @@
+{% extends "inventory/base.html" %}
+{% block title %}Stock In/Out{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <h4 class="mb-3">Record Stock Movement</h4>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn btn-primary">Submit</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
