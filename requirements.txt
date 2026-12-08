@@ -1,7 +1,11 @@
 asgiref==3.13.0
+dj-database-url==3.1.2
 Django==5.2.20
 djangorestframework==3.18.3
 et_xmlfile==2.0.0
+gunicorn==27.0.1
 openpyxl==3.1.5
+psycopg2-binary==2.9.13
 sqlparse==0.6.1
 tzdata==2026.6
+whitenoise==6.12.0
