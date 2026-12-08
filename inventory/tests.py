@@ -1,3 +1,4 @@
+from io import StringIO
 from decimal import Decimal
 
 from django.contrib.auth.models import Group, User
@@ -16,7 +17,7 @@ from .services import (
 
 class BaseTestCase(TestCase):
     def setUp(self):
-        call_command("setup_roles")
+        call_command("setup_roles", stdout=StringIO())
         self.category = Category.objects.create(name="Electronics")
         self.product = Product.objects.create(
             name="Mouse",
