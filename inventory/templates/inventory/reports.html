@@ -1,0 +1,45 @@
+{% extends "inventory/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h3 class="mb-3">Reports</h3>
+
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <h5>Stock Reports (Excel)</h5>
+      <a href="{% url 'export_stock_excel' %}" class="btn btn-success">Download Full Stock Report</a>
+      <a href="{% url 'export_stock_excel' %}?low=1" class="btn btn-outline-danger">Download Low Stock Report</a>
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <h5>Transactions (CSV)</h5>
+      <form method="get" action="{% url 'export_transactions_csv' %}" class="row g-2">
+        <div class="col"><input type="date" name="from" class="form-control"></div>
+        <div class="col"><input type="date" name="to" class="form-control"></div>
+        <div class="col-auto"><button class="btn btn-primary">Download</button></div>
+      </form>
+      <small class="text-muted">Leave dates empty to export everything.</small>
+    </div></div>
+  </div>
+</div>
+
+<h5>Stock Valuation</h5>
+<table class="table table-bordered bg-white">
+  <thead class="table-dark">
+    <tr><th>Product</th><th>Category</th><th>Price</th><th>Qty</th><th>Value</th></tr>
+  </thead>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.product.name }}</td>
+    <td>{{ r.product.category }}</td>
+    <td>₹{{ r.product.price }}</td>
+    <td>{{ r.product.quantity }}</td>
+    <td>₹{{ r.value }}</td>
+  </tr>
+  {% endfor %}
+  <tfoot>
+    <tr class="table-secondary"><th colspan="4" class="text-end">Total Stock Value</th><th>₹{{ total_value }}</th></tr>
+  </tfoot>
+</table>
+{% endblock %}

@@ -9,4 +9,7 @@ urlpatterns = [
     path("products/<int:pk>/delete/", views.product_delete, name="product_delete"),
     path("stock/", views.stock_move, name="stock_move"),
     path("transactions/", views.transaction_list, name="transaction_list"),
+    path("reports/", views.reports, name="reports"),
+    path("reports/stock.xlsx", views.export_stock_excel, name="export_stock_excel"),
+    path("reports/transactions.csv", views.export_transactions_csv, name="export_transactions_csv"),
 ]

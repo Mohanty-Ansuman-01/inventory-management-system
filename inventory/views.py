@@ -1,7 +1,13 @@
+import csv
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import F, Sum, DecimalField, ExpressionWrapper, Q
+from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
+from django.utils.dateparse import parse_date
+from openpyxl import Workbook
+from openpyxl.styles import Font
 
 from .forms import ProductForm, StockMovementForm
 from .models import Category, Product, StockTransaction
@@ -107,3 +113,77 @@ def stock_move(request):
 def transaction_list(request):
     transactions = StockTransaction.objects.select_related("product", "created_by")[:100]
     return render(request, "inventory/transaction_list.html", {"transactions": transactions})
+
+
+@login_required
+def reports(request):
+    products = Product.objects.select_related("category")
+    rows = []
+    total_value = 0
+    for p in products:
+        value = p.quantity * p.price
+        total_value += value
+        rows.append({"product": p, "value": value})
+    return render(request, "inventory/reports.html", {"rows": rows, "total_value": total_value})
+
+
+@login_required
+def export_stock_excel(request):
+    low_only = request.GET.get("low") == "1"
+    products = Product.objects.select_related("category", "supplier")
+    if low_only:
+        products = products.filter(quantity__lte=F("reorder_level"))
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Stock Report"
+    ws.append(["Name", "SKU", "Category", "Supplier", "Price", "Quantity", "Reorder Level", "Stock Value"])
+    for cell in ws[1]:
+        cell.font = Font(bold=True)
+
+    for p in products:
+        ws.append([
+            p.name,
+            p.sku,
+            p.category.name,
+            p.supplier.name if p.supplier else "",
+            float(p.price),
+            p.quantity,
+            p.reorder_level,
+            float(p.price * p.quantity),
+        ])
+
+    filename = "low_stock_report.xlsx" if low_only else "stock_report.xlsx"
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    wb.save(response)
+    return response
+
+
+@login_required
+def export_transactions_csv(request):
+    transactions = StockTransaction.objects.select_related("product", "created_by")
+    date_from = parse_date(request.GET.get("from", ""))
+    date_to = parse_date(request.GET.get("to", ""))
+    if date_from:
+        transactions = transactions.filter(created_at__date__gte=date_from)
+    if date_to:
+        transactions = transactions.filter(created_at__date__lte=date_to)
+
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = 'attachment; filename="transactions.csv"'
+    writer = csv.writer(response)
+    writer.writerow(["Date", "Product", "SKU", "Type", "Quantity", "Note", "By"])
+    for t in transactions:
+        writer.writerow([
+            t.created_at.strftime("%Y-%m-%d %H:%M"),
+            t.product.name,
+            t.product.sku,
+            t.transaction_type,
+            t.quantity,
+            t.note,
+            t.created_by.username if t.created_by else "",
+        ])
+    return response

@@ -15,6 +15,7 @@
         <li class="nav-item"><a class="nav-link" href="{% url 'product_list' %}">Products</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'stock_move' %}">Stock In/Out</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'transaction_list' %}">Transactions</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'reports' %}">Reports</a></li>
       </ul>
       {% if user.is_authenticated %}
       <span class="navbar-text me-3">{{ user.username }}</span>
