@@ -3,7 +3,9 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h3>Products</h3>
+  {% if perms.inventory.add_product %}
   <a href="{% url 'product_create' %}" class="btn btn-success">+ Add Product</a>
+  {% endif %}
 </div>
 
 <form method="get" class="row g-2 mb-3">
@@ -41,9 +43,15 @@
       {% else %}<span class="badge bg-success">OK</span>{% endif %}
     </td>
     <td>
+      {% if perms.inventory.add_stocktransaction %}
       <a href="{% url 'stock_move' %}?product={{ p.id }}" class="btn btn-sm btn-outline-primary">Stock</a>
+      {% endif %}
+      {% if perms.inventory.change_product %}
       <a href="{% url 'product_update' p.id %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+      {% endif %}
+      {% if perms.inventory.delete_product %}
       <a href="{% url 'product_delete' p.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+      {% endif %}
     </td>
   </tr>
   {% empty %}

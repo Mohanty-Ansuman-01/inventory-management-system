@@ -1,7 +1,7 @@
 import csv
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import F, Sum, DecimalField, ExpressionWrapper, Q
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
@@ -59,6 +59,7 @@ def product_list(request):
 
 
 @login_required
+@permission_required("inventory.add_product", raise_exception=True)
 def product_create(request):
     form = ProductForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -69,6 +70,7 @@ def product_create(request):
 
 
 @login_required
+@permission_required("inventory.change_product", raise_exception=True)
 def product_update(request, pk):
     product = get_object_or_404(Product, pk=pk)
     form = ProductForm(request.POST or None, instance=product)
@@ -80,6 +82,7 @@ def product_update(request, pk):
 
 
 @login_required
+@permission_required("inventory.delete_product", raise_exception=True)
 def product_delete(request, pk):
     product = get_object_or_404(Product, pk=pk)
     if request.method == "POST":
@@ -90,6 +93,7 @@ def product_delete(request, pk):
 
 
 @login_required
+@permission_required("inventory.add_stocktransaction", raise_exception=True)
 def stock_move(request):
     form = StockMovementForm(request.POST or None, initial={"product": request.GET.get("product")})
     if request.method == "POST" and form.is_valid():
