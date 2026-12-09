@@ -1,5 +1,7 @@
 # Inventory & Stock Management System
 
+**Live demo:** https://inventory-management-system-1-du5g.onrender.com (free hosting, so the first load may take about a minute)
+
 A Django web application for managing products, suppliers, and stock movements, with role-based access, Excel/CSV reports, and a token-authenticated REST API.
 
 ## Features
